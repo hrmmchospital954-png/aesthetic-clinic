@@ -1,0 +1,108 @@
+---
+import { Image } from "astro:assets";
+import Plus from "@lucide/astro/icons/plus";
+import { questions } from "../content";
+import portrait from "../assets/gawhar-ali.webp";
+---
+
+<section class="wrap" id="faq" aria-labelledby="faq-title">
+  <div class="intro">
+    <span class="faq-label">FAQs</span>
+    <h2 id="faq-title">Frequently Asked<br />Questions</h2>
+    <div class="consult">
+      <div class="avatar"><Image src={portrait} width={192} alt="Gawhar Ali" loading="lazy" /></div>
+      <h3>Still have questions?</h3>
+      <p>Tell us what you’d like to discuss and when you’d like to visit.</p>
+      <a class="btn" href="/contact/#consultation">Request a consultation</a>
+    </div>
+  </div>
+  <div class="answers">
+    {questions.map(([q, a], index) => (
+      <details name="clinic-faq" open={index === 0}>
+        <summary>{q}<Plus size={22} aria-hidden="true" /></summary>
+        <p>{a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  #faq {
+    display: grid;
+    grid-template-columns: 3fr 4.6fr;
+    gap: 4.5vw;
+    padding-block: clamp(48px, 6vw, 112px);
+    background: radial-gradient(ellipse at 46% 51%, #efdbc9, transparent 60%), var(--paper);
+  }
+  .intro, .answers { display: flex; flex-direction: column; }
+  .faq-label { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
+  .faq-label::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--gold);
+    outline: 1px solid #bc906c;
+    outline-offset: 2px;
+    border-radius: 50%;
+    margin-left: 3px;
+  }
+  #faq h2 {
+    font: 650 clamp(32px, 3.3vw, 62px)/1.17 "Manrope Variable", sans-serif;
+    letter-spacing: -.045em;
+    margin: 16px 0 28px;
+    text-wrap: wrap;
+  }
+  .consult, details {
+    border: 1px solid white;
+    border-radius: 20px;
+    background: #ffffffad;
+  }
+  .consult {
+    margin-top: auto;
+    padding: clamp(22px, 2.3vw, 42px);
+    background: radial-gradient(circle at 16% 18%, #f8e6d6, transparent 30%), #ffffffc9;
+  }
+  .avatar {
+    overflow: hidden;
+    width: clamp(64px, 6vw, 100px);
+    height: auto;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transform: scale(1.85); transform-origin: center 13%; }
+  .consult h3 { font: 550 clamp(24px, 2.2vw, 40px)/1.25 "Manrope Variable", sans-serif; margin-top: 20px; letter-spacing: -.035em; }
+  #faq p { font-size: clamp(15px, 1.08vw, 18px); line-height: 1.65; color: #625951; max-width: none; }
+  .consult p { margin: 12px 0 26px; }
+  .consult .btn {
+    width: 100%;
+    border-radius: 100px;
+    background: var(--gold);
+    box-shadow: 0 8px 20px #94562736;
+    text-align: center;
+    padding: 10px 14px;
+  }
+  .consult .btn:hover { background: #583d2b; }
+  .answers { gap: clamp(10px, 1vw, 18px); }
+  details { flex: 1 0 auto; display: grid; align-content: center; }
+  summary {
+    padding: 18px clamp(18px, 1.7vw, 32px);
+    font-size: clamp(17px, 1.5vw, 26px);
+    line-height: 1.4;
+    letter-spacing: -.02em;
+  }
+  summary:hover { color: var(--gold); }
+  summary svg { stroke-width: 2.4; }
+  details p { margin: -4px clamp(18px, 1.7vw, 32px) 20px; }
+  @media (prefers-reduced-motion: no-preference) {
+    summary svg { transition: transform 180ms ease-out; }
+  }
+  @media (max-width: 860px) {
+    #faq { grid-template-columns: 1fr; gap: 22px; }
+    .intro { display: contents; }
+    #faq h2 { margin: -10px 0 0; }
+    .consult { order: 1; }
+    summary { padding-block: 16px; }
+  }
+</style>

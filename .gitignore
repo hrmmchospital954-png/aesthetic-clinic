@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+.env*
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+.astro/
+dist/
+.taste-skill/
+
+# Local design tools, references and image exports
+/.agents/
+/previews/
+/GENOME Images/
+/GENOME WebP/
+/src/assets/**/*.jpg
+/src/assets/**/*.png

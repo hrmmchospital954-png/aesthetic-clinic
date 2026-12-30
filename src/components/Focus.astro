@@ -1,0 +1,153 @@
+---
+import { Image } from "astro:assets";
+import Arrow from "@lucide/astro/icons/arrow-right";
+import { treatments, man } from "../content";
+import procedure from "../assets/pexels/32260065.webp";
+import peel from "../assets/pexels/4586713.webp";
+import skin from "../assets/pexels/29648624.webp";
+
+const previews = {
+  "hair-transplant": [procedure, "How would you plan my hairline?"],
+  "hair-loss-assessment": [man, "What could explain my hair loss?"],
+  "chemical-peels": [peel, "Which peel would suit my skin?"],
+  "laser-hair-removal": [skin, "What would a course of laser treatment involve?"],
+} as const;
+const services = [...treatments].reverse();
+const guide = (service: typeof services[number]) => `/${service.group}/#${service.slug}`;
+---
+
+<section class="wrap focus-guide" id="treatments" aria-labelledby="focus-title">
+  <div class="intro">
+    <span>Our services</span>
+    <h2 id="focus-title">Areas of <em>focus</em></h2>
+  </div>
+  <div class="explorer">
+    <div class="choices">
+      <div class="label">Choose a treatment</div>
+      {services.map((service) => (
+        <a href={guide(service)}>
+          {service.title}<Arrow size={19} aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+    <div class="details" aria-live="polite">
+      {services.map((service, i) => (
+        <div class="preview" hidden={i !== 0}>
+          <div class="frame">
+            <div class="print">
+              <div class="caption">
+                {service.group === "hair" ? "Hair restoration" : "Aesthetics"}
+                <span>0{i + 1} / 04</span>
+              </div>
+              <Image src={previews[service.slug][0]} alt="" width={560} widths={[360, 560, 850]}
+                sizes="(max-width: 700px) 78vw, 28vw" loading="lazy" />
+            </div>
+          </div>
+          <div class="copy">
+            <h3>{previews[service.slug][1]}</h3>
+            <p>{service.intro}</p>
+            <a class="btn" href={guide(service)} aria-label={`Explore ${service.title.toLowerCase()}`}>
+              Explore treatment <span><Arrow size={18} aria-hidden="true" /></span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const choices = document.querySelectorAll<HTMLAnchorElement>("#treatments .choices a");
+  const previews = document.querySelectorAll<HTMLElement>("#treatments .preview");
+  choices.forEach((link, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(...link.childNodes);
+    button.setAttribute("aria-pressed", String(index === 0));
+    link.replaceWith(button);
+    button.addEventListener("click", () => {
+      if (!previews[index].hidden) return;
+      button.parentElement!.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-pressed", "true");
+      previews.forEach((panel, i) => panel.hidden = i !== index);
+    });
+  });
+</script>
+
+<style>
+  .focus-guide { border-top: 1px solid var(--line); }
+  .intro { text-align: center; margin-bottom: clamp(32px, 4vw, 72px); }
+  .intro span {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: 40px;
+    padding: 7px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-bottom: 14px;
+  }
+  em, .label { color: var(--gold); }
+  .explorer, .preview:not([hidden]) { display: grid; gap: 4vw; }
+  .explorer { grid-template-columns: 1fr 2.5fr; }
+  .preview:not([hidden]) { grid-template-columns: 1.3fr 1fr; height: 100%; }
+  .choices, .copy { display: flex; flex-direction: column; }
+  .label { margin-bottom: 20px; }
+  .choices > a, .choices > :global(button) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+    min-height: 64px;
+    padding-block: 14px;
+    font-size: clamp(16px,1.35vw,26px);
+    letter-spacing: -.025em;
+    font-weight: 550;
+    text-align: left;
+    color: #67635e;
+    border-bottom: 1px solid var(--line);
+  }
+  .choices :global(button[aria-pressed="true"]), .choices :global(button:hover) {
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+  .choices :global(button[aria-pressed="false"] svg) { visibility: hidden; }
+  .frame {
+    display: grid;
+    padding: 9%;
+    background: repeating-radial-gradient(ellipse at -12% 112%, transparent 0 31px, #92735240 32px, transparent 33px 44px), #ded5c7;
+    border-radius: 20px;
+  }
+  .print {
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 5%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 16px;
+  }
+  .caption { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 650; }
+  .caption span { font-size: 11px; color: var(--gold); letter-spacing: .08em; }
+  img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; aspect-ratio: 1.08; }
+  h3 { margin: 0 0 auto; font-size: clamp(36px, 3vw, 64px); }
+  p { line-height: 1.6; font-size: clamp(15px, 1.1vw, 19px); }
+  .btn { align-self: start; border-radius: 40px; padding: 8px 9px 8px 21px; gap: 16px; }
+  .btn span { background: var(--paper); color: var(--ink); border-radius: 50%; padding: 9px; }
+  @media (max-width: 1020px) {
+    .explorer { grid-template-columns: 1fr; }
+    .choices { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 20px; }
+    .label { grid-column: 1/-1; margin: 0; }
+    .preview:not([hidden]) { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .preview:not([hidden]) { grid-template-columns: 1fr; gap: 24px; }
+    .explorer { gap: 24px; }
+    .choices > a, .choices > :global(button) { font-size: 14px; gap: 2px; }
+    .choices { column-gap: 12px; }
+    .frame { padding: 7%; }
+    .caption { font-size: 13px; }
+    img { aspect-ratio: 1.45; }
+  }
+</style>

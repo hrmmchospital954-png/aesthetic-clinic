@@ -1,0 +1,147 @@
+---
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource-variable/manrope";
+import "../style.css";
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+import Arrow from "@lucide/astro/icons/arrow-up-right";
+import X from "@lucide/astro/icons/x";
+import { contact, pages, type Section } from "../content";
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+}
+const { title, description, home = false } = Astro.props;
+const links = Object.keys(pages) as Section[];
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{home ? 'GENOME — '+title : title+' | GENOME'}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    {url.hostname.endsWith(".example") && (
+      <meta name="robots" content="noindex" />
+    )}
+    <link rel="icon" href="/genome.webp" />
+  </head>
+  <body class:list={{ home }}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="flex items-center justify-between">
+      <a class="logo" href="/">
+        <img src="/genome.webp" width="54" height="54" alt="" />
+        GENOME
+      </a>
+      <nav class="desktop flex items-center" aria-label="Primary">
+        {links.slice(0, 4).map((k) => (
+          <a href={"/" + k + "/"}>{pages[k][0]}</a>
+        ))}
+        <a href="/journal/">Journal</a>
+      </nav>
+      <div class="flex items-center gap-6">
+        <a class="btn outline-btn" href="/contact/">
+          Book Consultation <Arrow size={18} />
+        </a>
+        <button id="open" aria-label="Open menu" aria-haspopup="dialog">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+    <dialog aria-label="Site menu">
+      <div class="flex justify-between items-center mb-6">
+        <span class="label">Menu</span>
+        <button aria-label="Close menu" id="close">
+          <X />
+        </button>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        {links.map((k) => (
+          <a href={"/" + k + "/"}>{pages[k][0]}</a>
+        ))}
+        <a href="/journal/">Journal</a>
+      </nav>
+    </dialog>
+    <main id="main">
+      <slot />
+    </main>
+    <a
+      class="whatsapp"
+      href={`https://wa.me/${contact.number.replace(/\D/g, "")}`}
+      aria-label="Chat with GENOME on WhatsApp"
+      title="Chat on WhatsApp"
+    >
+      <WhatsAppIcon />
+    </a>
+    <footer>
+      <svg class="imprint" viewBox="0 0 1000 166" aria-hidden="true">
+        <text x="10" y="145" textLength="980" lengthAdjust="spacingAndGlyphs">
+          GENOME
+        </text>
+      </svg>
+      <div class="flex justify-between gap-8 flex-wrap items-start">
+        <div>
+          <a class="logo" href="/">
+            <img src="/genome.webp" width="54" height="54" alt="" />
+            GENOME
+          </a>
+          <p class="mt-4 text-sm">Center for Aesthetics & Hair Restoration</p>
+        </div>
+        <nav aria-label="Footer" class="footer-links">
+          <div>
+            <a href="/about/">About GENOME</a>
+            <a href="/gallery/">Before &amp; After</a>
+            <a href="/journal/">Journal</a>
+          </div>
+          <div>
+            <a href="/aesthetics/">Aesthetics</a>
+            <a href="/hair/">Hair Restoration</a>
+          </div>
+          <div>
+            <a href="/contact/">Contact</a>
+            <a href="/contact/#faq">FAQs</a>
+            <a href="/contact/#consultation">Book a consultation</a>
+          </div>
+        </nav>
+      </div>
+      <div class="fine">
+        <span>© {new Date().getFullYear()} GENOME</span>{" "}
+        <span>
+          Stock photography illustrates treatments and clinical settings.
+          Treatment guides are for discussion with a qualified clinician.
+        </span>
+      </div>
+    </footer>
+    <script>
+      const siteHeader = document.querySelector("header");
+      if (siteHeader) {
+        const updateHeader = () =>
+          siteHeader.classList.toggle("scrolled", window.scrollY > 0);
+        updateHeader();
+        window.addEventListener("scroll", updateHeader, { passive: true });
+      }
+      const menu = document.querySelector("dialog")!;
+      document
+        .querySelector("#open")!
+        .addEventListener("click", () => menu.showModal());
+      document
+        .querySelector("#close")!
+        .addEventListener("click", () => menu.close());
+      menu.addEventListener("click", (e) => {
+        if (e.clientX < menu.getBoundingClientRect().left) menu.close();
+      });
+    </script>
+  </body>
+</html>

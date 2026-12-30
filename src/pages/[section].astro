@@ -1,0 +1,283 @@
+---
+import { Image } from "astro:assets";
+import Specialists from "../components/Specialists.astro";
+import ClinicalPhotos from "../components/ClinicalPhotos.astro";
+import plan from "../assets/clinical/hairline-plan.webp";
+import facial from "../assets/pexels/4586713.webp";
+import operatingRoom from "../assets/pexels/7108224.webp";
+import injection from "../assets/pexels/4586711.webp";
+import collage from "../assets/clinical/graft-collage.webp";
+import Layout from "../components/Layout.astro";
+import Contact from "../components/Contact.astro";
+import Founder from "../components/Founder.astro";
+import Gallery from "../components/Gallery.astro";
+import Questions from "../components/Questions.astro";
+import MapPin from "@lucide/astro/icons/map-pin";
+import Mail from "@lucide/astro/icons/mail";
+import WhatsAppIcon from "../components/WhatsAppIcon.astro";
+import Plus from "@lucide/astro/icons/plus";
+import Arrow from "@lucide/astro/icons/arrow-up-right";
+import {
+  articles,
+  pages,
+  type Section,
+  contact,
+  treatments,
+  stories,
+} from "../content";
+export function getStaticPaths() {
+  return Object.keys(pages).map((section) => ({ params: { section } }));
+}
+const key = Astro.params.section as Section;
+const [, title, description] = pages[key];
+const intro = description;
+const image =
+  key === "hair" ? plan : key === "aesthetics" ? facial : operatingRoom;
+---
+
+<Layout title={title} description={intro}>
+  {key === "gallery" ? (
+    <>
+      <ClinicalPhotos page />
+      <Gallery />
+    </>
+  ) : (
+    <section class:list={["wrap inner", { "hair-intro": key === "hair" }]}>
+      <div class:list={{ booking: key === "contact", interior: true }}>
+        <div>
+          <a class="label" href="/">
+            GENOME
+          </a>
+          <h1>{title}</h1>
+          <p>{key === "hair" ? "Tell us where you first noticed thinning and how long it’s been changing." : intro}</p>
+          {key === "about" && (
+            <>
+              <p>
+                GENOME brings aesthetic treatments and hair restoration
+                together. You might arrive with a specific procedure in mind or
+                just a question about a change you’ve noticed. Either is a good
+                place to begin.
+              </p>
+              <a class="row" href="#founder">
+                Meet Gawhar Ali <Arrow />
+              </a>
+              <a class="row" href="#specialists">
+                Our specialists <Arrow />
+              </a>
+            </>
+          )}
+          {treatments
+            .filter((t) => t.group === key)
+            .map((t) => (
+              <section id={t.slug}>
+                <h2>{t.title}</h2>
+                <p>{t.slug === "hair-loss-assessment"
+                  ? "Bring dated photos to help show how your hairline or part has changed."
+                  : t.slug === "hair-transplant"
+                    ? "Discuss the donor area and the shape of your proposed hairline."
+                    : t.intro}</p>
+                <details>
+                  <summary>Questions for your consultation {key === "hair" && <Plus size={18} aria-hidden="true" />}</summary>
+                  <ul class="list-disc pl-5 leading-7 mb-6 space-y-4">
+                    {t.topics.map((topic) => (
+                      <li>{topic}</li>
+                    ))}
+                  </ul>
+                  {"source" in t && (
+                    <p>
+                      <a class="underline" href={t.source}>
+                        NHS guide to hair transplants
+                      </a>
+                    </p>
+                  )}
+                </details>
+              </section>
+            ))}
+          {(key === "hair" || key === "aesthetics") && (
+            <p>
+              {key === "hair" ? "Ask about suitability, risks, alternatives and aftercare." : "Confirm availability with GENOME. Ask your clinician about suitability, risks, alternatives and aftercare."}
+            </p>
+          )}
+          {key === "contact" && (
+            <aside aria-label="Contact details">
+              <address>
+                <div><span><MapPin size={19} aria-hidden="true" /></span>
+                  <div><strong>Location</strong>{contact.address}</div>
+                </div>
+                <div><span><Mail size={19} aria-hidden="true" /></span>
+                  <div><strong>Email</strong><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
+                </div>
+                <div><span><WhatsAppIcon size={21} /></span>
+                  <div><strong>WhatsApp</strong><a href={`https://wa.me/${contact.number.replace(/\D/g, "")}`}>+{contact.number.replace(/^\+/, "")}</a></div>
+                </div>
+              </address>
+              {(!import.meta.env.PUBLIC_WHATSAPP || !import.meta.env.PUBLIC_ADDRESS || !import.meta.env.PUBLIC_EMAIL) && (
+                <small>Sample contact details. Please wait for verification before booking or visiting.</small>
+              )}
+            </aside>
+          )}
+          {key !== "contact" && (
+            <a class="btn" href="/contact/">
+              Book a Consultation <Arrow size={18} />
+            </a>
+          )}
+        </div>
+        {key === "contact" ? (
+          <Contact />
+        ) : (
+          <Image
+            src={image}
+            width={850} widths={[520, 850, 1200]}
+            sizes="(max-width:800px) 92vw, 38vw"
+            alt={key === "hair" ? "Purple markings outlining the planned hairline and scalp treatment areas" : ""}
+            class:list={{ "hair-record": key === "hair" }}
+            loading="eager"
+          />
+        )}
+      </div>
+    </section>
+  )}
+  {key === "hair" && <ClinicalPhotos />}
+  {key === "hair" && (
+    <section class="wrap split feature graft-placement">
+      <Image
+        src={collage}
+        class="hair-record"
+        width={850} widths={[400, 560, 850, 1080]} sizes="(max-width:800px) 92vw, 29vw"
+        alt="Front and overhead views before and after graft placement"
+      />
+      <div>
+        <h2>
+          How are grafts <em>placed?</em>
+        </h2>
+        <p>
+          These photos show graft placement before healing. Ask how your clinician would plan your hairline.
+        </p>
+        <a class="under" href="/gallery/#compare">
+          Compare the hairlines <Arrow size={17} />
+        </a>
+      </div>
+    </section>
+  )}
+  {key === "aesthetics" && (
+    <section class="wrap split feature">
+      <Image
+        src={injection}
+        width={850} widths={[400, 560, 850, 1080]} sizes="(max-width:800px) 92vw, 29vw"
+        alt="Close-up of a clinician preparing a facial injection"
+      />
+      <div>
+        <h2>
+          Considering <em>injections?</em>
+        </h2>
+        <p>
+          Bring one specific question to your consultation. For example, how
+          might treatment affect your expression when you smile?
+        </p>
+        <p>
+          Ask which product the clinician recommends, who would administer it
+          and what support is available afterwards. Confirm treatment
+          availability before booking.
+        </p>
+        <a class="under" href="/contact/">
+          Ask about a consultation <Arrow size={17} />
+        </a>
+      </div>
+    </section>
+  )}
+  {key === "about" && (
+    <>
+      <Founder />
+      <Specialists />
+    </>
+  )}
+  {key === "gallery" && (
+    <section class="wrap split feature" id="testimonials">
+      <h2>Patient stories</h2>
+      <div>
+        {stories.length ? (
+          stories.map((s) => (
+            <blockquote>
+              <p>{s.quote}</p>
+              <cite>{s.credit}</cite>
+            </blockquote>
+          ))
+        ) : (
+          <p>
+            No patient stories are published yet. During your consultation, ask
+            whether patients with similar goals have given permission to share
+            their experiences.
+          </p>
+        )}
+      </div>
+    </section>
+  )}
+  {key === "contact" && (
+    <Questions />
+  )}
+  {articles
+    .filter((a) => a.group === key)
+    .map((a) => (
+      <article class="wrap split" id={a.slug}>
+        <div class="label">
+          The GENOME journal
+          <Image class="editorial" src={a.image} width={760} widths={[400, 560, 760, 1080]} sizes="(max-width:800px) 92vw, 29vw" alt="" />
+        </div>
+        <div>
+          <h2>{a.title}</h2>
+          {a.paragraphs.map((text) => (
+            <p>{text}</p>
+          ))}
+          <a class="under" href={key === "contact" ? "#main" : "/contact/"}>
+            Book a consultation <Arrow size={17} />
+          </a>
+        </div>
+      </article>
+    ))}
+</Layout>
+
+<style>
+  .interior > img.hair-record,
+  .split.feature > img.hair-record {
+    object-fit: contain;
+    aspect-ratio: auto;
+    height: auto;
+    align-self: center;
+  }
+  .hair-intro, .graft-placement { padding-block: clamp(16px, 4svh, 56px); }
+  .hair-intro .interior { grid-template-columns: 1.45fr 1fr; gap: 5vw; align-items: center; }
+  .hair-intro h1 { font-size: clamp(36px, min(4.6vw, 7svh), 76px); margin: 8px 0 12px; }
+  .hair-intro p { font-size: 16px; line-height: 1.45; margin: 0; }
+  .hair-intro h2 { margin: clamp(12px, 2svh, 24px) 0 5px; font-size: clamp(26px, 3.8svh, 36px); }
+  .hair-intro summary { font-size: 14px; color: var(--gold); padding: 8px 0; min-height: 44px; }
+  .hair-intro section + p { margin-top: 14px; font-size: 14px; }
+  .hair-intro .btn { margin-top: 16px; min-height: 48px; }
+  .hair-intro img.hair-record, .graft-placement img.hair-record { max-height: calc(92svh - var(--header-height)); object-position: center; }
+  .graft-placement h2 { margin-bottom: 16px; }
+  @media (max-height: 700px) {
+    .hair-intro, .graft-placement { padding-block: 12px; }
+    .hair-intro .label { display: none; }
+    .hair-intro h1 { margin: 0 0 8px; font-size: 34px; }
+    .hair-intro h2 { margin: 9px 0 3px; font-size: 24px; }
+    .hair-intro p { font-size: 14px; line-height: 1.35; }
+    .hair-intro section + p, .hair-intro .btn { margin-top: 8px; }
+  }
+  @media (max-width: 800px) {
+    .hair-intro .interior { grid-template-columns: 1fr 25%; gap: 0 14px; }
+    .hair-intro .interior > div { display: contents; }
+    .hair-intro img.hair-record { grid-area: 1 / 2 / 3 / 3; max-height: 148px; }
+    .hair-intro .label { align-self: end; }
+    .hair-intro h1 { font-size: clamp(28px, 8vw, 46px); align-self: start; }
+    .hair-intro :is(p, section, .btn) { grid-column: 1 / -1; }
+    .hair-intro p { font-size: 15px; }
+    .graft-placement { gap: 14px; }
+    .graft-placement h2 { font-size: clamp(30px, 7vw, 40px); margin-bottom: 0; }
+    .graft-placement img.hair-record { max-height: clamp(180px, 100svh - 380px, 42svh); }
+    .graft-placement p { margin: 8px 0; line-height: 1.45; font-size: 15px; }
+  }
+  @media (max-width: 800px) and (max-height: 700px) {
+    .hair-intro img.hair-record { grid-row: 1; max-height: 84px; }
+    .hair-intro p { font-size: 14px; }
+    .hair-intro summary { gap: 4px; font-size: 13px; }
+  }
+</style>

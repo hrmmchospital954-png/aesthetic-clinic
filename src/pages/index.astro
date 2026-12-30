@@ -1,0 +1,224 @@
+---
+import Founder from "../components/Founder.astro";
+import Layout from "../components/Layout.astro";
+import Journal from "../components/Journal.astro";
+import ClinicalPhotos from "../components/ClinicalPhotos.astro";
+import Assessment from "../components/Assessment.astro";
+import ConsultationCTA from "../components/ConsultationCTA.astro";
+import Questions from "../components/Questions.astro";
+import { Image } from "astro:assets";
+import facial from "../assets/pexels/29648624.webp";
+import Focus from "../components/Focus.astro";
+import transplant from "../assets/pexels/20845681.webp";
+import treatment from "../assets/pexels/4586713.webp";
+import Arrow from "@lucide/astro/icons/arrow-up-right";
+import Left from "@lucide/astro/icons/arrow-left";
+import Right from "@lucide/astro/icons/arrow-right";
+import Down from "@lucide/astro/icons/arrow-down";
+---
+
+<Layout
+  home
+  title="Center for Aesthetics & Hair Restoration"
+  description="Explore aesthetic treatments and hair transplantation with GENOME. Read consultation guides and request a visit for skin or hair concerns."
+>
+  <section class="cover" aria-label="Featured services">
+    {[transplant, facial, treatment].map((image, i) => (
+      <div class="photo" hidden={i !== 0}>
+        <Image
+          src={image}
+          alt=""
+          width={960}
+          widths={[640, 960, 1200, 1400, 1700]}
+          sizes="(max-width: 800px) 100vw, (max-width: 1150px) 80vw, 70vw"
+          loading={i ? "lazy" : "eager"}
+          fetchpriority={i ? "low" : "high"}
+          quality={82}
+        />
+      </div>
+    ))}
+    <div class="copy">
+      <div class="label flex items-center gap-4">
+        <span></span>Center for Aesthetics & Hair Restoration
+      </div>
+      <h1 aria-live="off">
+        <span>Your hair,</span>
+        <br />
+        <em>your identity.</em>
+      </h1>
+      <div class="actions flex items-center flex-wrap">
+        <a class="btn" href="/contact/">
+          Book a Consultation <Arrow size={19} />
+        </a>
+        <a class="under" id="explore" href="/hair/">
+          Hair Restoration
+        </a>
+      </div>
+    </div>
+    <div class="rail flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button class="circle" aria-label="Previous slide">
+          <Left size={21} />
+        </button>
+        <button class="circle" aria-label="Next slide">
+          <Right size={21} />
+        </button>
+        <button
+          class="count flex items-center"
+          aria-label="Pause slideshow"
+          title="Pause slideshow"
+        >
+          <i aria-hidden="true">
+            <b></b>
+          </i>
+        </button>
+      </div>
+      <a href="#founder" class="label flex gap-4 items-center">
+        Scroll to explore <Down size={19} />
+      </a>
+    </div>
+  </section>
+  <Founder />
+  <ClinicalPhotos />
+  <Assessment />
+  <Focus />
+  <Journal />
+  <Questions />
+  <ConsultationCTA />
+  <script>
+    const slides = [
+      ["Your hair,", "your identity.", "Hair Restoration", "/hair/"],
+      ["The art of", "natural beauty.", "Explore Treatments", "#treatments"],
+      ["A closer look", "at your skin.", "Explore Aesthetics", "/aesthetics/"],
+    ];
+    let active = 0;
+    const photos = document.querySelectorAll<HTMLElement>(".photo");
+    const link = document.querySelector<HTMLAnchorElement>("#explore")!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    // Prepare only offscreen titles to avoid hiding text already in view.
+    if (!motion.matches && "IntersectionObserver" in window) {
+      const titles = document.querySelectorAll("main h2:not(#journal-title)");
+      const reveal = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("awaiting-title");
+          reveal.unobserve(entry.target);
+        }
+      });
+      for (const title of titles) {
+        if (title.getBoundingClientRect().top < window.innerHeight) continue;
+        title.classList.add("write-title", "awaiting-title");
+        title.addEventListener(
+          "animationend",
+          () => title.classList.remove("write-title"),
+          { once: true },
+        );
+        reveal.observe(title);
+      }
+      motion.addEventListener(
+        "change",
+        () => {
+          reveal.disconnect();
+          titles.forEach((title) =>
+            title.classList.remove("write-title", "awaiting-title"),
+          );
+        },
+        { once: true },
+      );
+    }
+
+    const toggle = document.querySelector<HTMLButtonElement>(".count")!;
+    const heading = document.querySelector("h1")!;
+    const progress = document
+      .querySelector(".count b")!
+      .animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+        duration: 6000,
+        fill: "both",
+        easing: "linear",
+      });
+    let paused = motion.matches;
+    let visible = true;
+    function sync() {
+      toggle.setAttribute(
+        "aria-label",
+        paused ? "Play slideshow" : "Pause slideshow",
+      );
+      toggle.title = paused ? "Play slideshow" : "Pause slideshow";
+      heading.setAttribute("aria-live", paused ? "polite" : "off");
+      if (paused || document.hidden || !visible) progress.pause();
+      else progress.play();
+    }
+    let transition = 0;
+    async function advance(step: number) {
+      const request = ++transition;
+      active = (active + step + slides.length) % slides.length;
+      progress.currentTime = 0;
+      sync();
+      const [line, accent, label, url] = slides[active];
+      // Stack in DOM order. Fade higher layers away to reveal an earlier slide.
+      const next = photos[active];
+      // Keep the current photo visible while the next one downloads.
+      const image = next.querySelector("img")!;
+      image.loading = "eager";
+      const [animations] = await Promise.all([
+        import("gsap").catch(() => null),
+        image.decode().catch(() => null),
+      ]);
+      if (request !== transition || !image.naturalWidth) return;
+      showPhoto(next, animations?.gsap);
+      const first = document.createElement("span");
+      const second = document.createElement("em");
+      first.textContent = line;
+      second.textContent = accent;
+      heading.replaceChildren(first, document.createElement("br"), second);
+      link.textContent = label;
+      link.href = url;
+    }
+
+    function showPhoto(next: HTMLElement, gsap?: typeof import("gsap").gsap) {
+      if (!gsap || motion.matches) {
+        gsap?.killTweensOf(photos);
+        photos.forEach((photo) => {
+          photo.hidden = photo !== next;
+          photo.style.opacity = "";
+        });
+        return;
+      }
+      const visibleLayers = Array.from(photos).filter(
+        (photo) => !photo.hidden || photo === next,
+      );
+      if (next.hidden)
+        gsap.set(next, { opacity: next === visibleLayers[0] ? 1 : 0 });
+      next.hidden = false;
+      gsap.to(visibleLayers, {
+        opacity: (i: number) => (i <= visibleLayers.indexOf(next) ? 1 : 0),
+        duration: 1.2,
+        ease: "sine.inOut",
+        overwrite: true,
+        onComplete: () => {
+          photos.forEach((photo) => (photo.hidden = photo !== next));
+        },
+      });
+    }
+    progress.onfinish = () => advance(1);
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      sync();
+    });
+    document
+      .querySelectorAll(".circle")
+      .forEach((button, i) =>
+        button.addEventListener("click", () => advance(i ? 1 : -1)),
+      );
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", () => {
+      paused = motion.matches;
+      sync();
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(document.querySelector(".cover")!);
+    sync();
+  </script>
+</Layout>

@@ -1,0 +1,117 @@
+---
+import hairline from "../assets/clinical/hairline.webp";
+import grafts from "../assets/clinical/grafts.webp";
+import { Image } from "astro:assets";
+import Move from "@lucide/astro/icons/move-horizontal";
+---
+
+<section id="compare" class="wrap split study">
+  <div class="compare" style="--cut:50%">
+    <Image
+      src={grafts}
+      width={720}
+      widths={[400, 540, 720, 1080]}
+      sizes="(max-width:800px) calc(100vw - 44px), (min-width:1024px) calc(40vw - 96px), 36vw"
+      quality={84}
+      alt="Frontal hairline after graft placement"
+    />
+    <Image
+      class="overlay"
+      src={hairline}
+      width={720}
+      widths={[400, 540, 720, 1080]}
+      sizes="(max-width:800px) calc(100vw - 44px), (min-width:1024px) calc(40vw - 96px), 36vw"
+      quality={84}
+      alt="Frontal hairline before treatment"
+    />
+    <span>Before</span>
+    <span>After placement</span>
+    <div>
+      <Move />
+    </div>
+    <input
+      type="range"
+      aria-label="Compare hairline before and after graft placement"
+      value="50"
+    />
+  </div>
+  <div>
+    <h2>
+      Compare the <em>hairline</em>
+    </h2>
+    <p>
+      Drag the divider or use the arrow keys to compare the two front views.
+      Lighting and head position differ between photographs.
+    </p>
+    <a class="under" href="/contact/">
+      Book a consultation
+    </a>
+  </div>
+</section>
+<script>
+  document
+    .querySelectorAll<HTMLInputElement>(".compare input")
+    .forEach((control) => {
+      control.oninput = () =>
+        control.parentElement!.style.setProperty("--cut", control.value + "%");
+    });
+</script>
+<style>
+  .compare {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .compare:focus-within {
+    outline: 3px solid #79583e;
+  }
+  img,
+  input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .overlay {
+    clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+  }
+
+  input {
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  span {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    background: #24231f;
+    color: white;
+    padding: 7px;
+    font-size: 12px;
+  }
+  span + span {
+    left: auto;
+    right: 12px;
+  }
+  .compare div {
+    position: absolute;
+    top: 50%;
+    left: var(--cut);
+    transform: translate(-50%, -50%);
+    padding: 10px;
+    background: white;
+    border-radius: 50%;
+  }
+  .compare div:before {
+    content: "";
+    height: 200vh;
+    top: -100vh;
+    width: 2px;
+    background: white;
+    left: 50%;
+    position: absolute;
+    z-index: -1;
+  }
+</style>

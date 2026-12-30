@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets";
+import Arrow from "@lucide/astro/icons/arrow-up-right";
+import portrait from "../assets/gawhar-ali.webp";
+import clinical from "../assets/gawhar-ali-clinical.webp";
+---
+
+<section class="wrap founder" aria-labelledby="founder-name" id="founder">
+  <div class="portraits">
+    <div class="main-photo">
+      <Image
+        src={clinical}
+        alt="Gawhar Ali in surgical scrubs"
+        width={856}
+        widths={[640, 856]}
+        sizes="(max-width: 800px) 145vw, 65vw"
+      />
+    </div>
+    <Image
+      src={portrait}
+      alt=""
+      width={300}
+      widths={[240, 300, 480, 600]}
+      sizes="(max-width: 800px) 39vw, 16vw"
+    />
+  </div>
+  <div>
+    <div class="label">Founder of GENOME</div>
+    <h2 id="founder-name">
+      Gawhar <em>Ali</em>
+    </h2>
+    <p>
+      Gawhar Ali works as a surgical technician at the{" "}
+      <strong>“Burn and Plastic Surgery Center in Peshawar”</strong>, where his
+      focus is assisting with skin surgery.
+    </p>
+    <p>
+      At GENOME, he brings that experience to a team of doctors working together
+      in a dedicated clinic for aesthetic treatments and hair restoration.
+    </p>
+    <a class="under" href="/contact/">
+      Book a consultation <Arrow size={17} />
+    </a>
+  </div>
+</section>
+<style>
+  strong {
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .founder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 9vw;
+    position: relative;
+  }
+  .founder::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--pad) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .portraits {
+    position: relative;
+    aspect-ratio: 0.8;
+    max-width: 540px;
+    width: 100%;
+  }
+  img {
+    position: absolute;
+    object-fit: cover;
+  }
+  .main-photo {
+    position: relative;
+    width: 83%;
+    height: 95%;
+    overflow: hidden;
+  }
+  .main-photo img {
+    width: 182%;
+    max-width: none;
+    height: auto;
+    left: -39%;
+  }
+  .portraits > img {
+    bottom: 0;
+    right: 0;
+    width: 39%;
+    aspect-ratio: 0.66;
+    object-position: center;
+    border: clamp(5px, 0.65vw, 12px) solid var(--paper);
+  }
+  .label {
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  p {
+    max-width: 46ch;
+  }
+  @media (max-width: 800px) {
+    .founder {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .portraits {
+      max-width: 400px;
+    }
+  }
+</style>

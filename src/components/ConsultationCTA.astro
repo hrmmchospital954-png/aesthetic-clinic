@@ -1,0 +1,73 @@
+---
+import Arrow from "@lucide/astro/icons/arrow-up-right";
+
+---
+
+<section id="consultation-cta" aria-labelledby="cta-title">
+  <div class="frame">
+    <img src="/helix.svg" alt="" width="1200" height="270" loading="lazy" />
+    <div class="copy">
+      <h2 id="cta-title">Let’s talk about<br />your <em>skin and hair.</em></h2>
+      <div class="action">
+        <p>Tell us what you’d like to discuss and suggest a time that works for you.</p>
+        <a class="btn" href="/contact/#consultation">Book a Consultation <Arrow size={18} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #consultation-cta {
+    padding: 0 var(--pad);
+    background: linear-gradient(var(--paper) 82%, var(--footer-paper) 82%);
+  }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    margin: auto;
+    border-radius: clamp(18px, 2vw, 32px);
+    padding: clamp(38px, 5vw, 86px);
+    color: var(--paper);
+    background: radial-gradient(ellipse at 48% 120%, #614e3e, transparent 68%), #26241f;
+    box-shadow: inset 0 1px 0 #ffffff30, 0 18px 30px -14px #35251570;
+  }
+  .frame > img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 125%;
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%) rotate(-19deg);
+    filter: brightness(2);
+    opacity: .14;
+  }
+  .copy {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4vw;
+  }
+  h2 { font-size: clamp(40px, 4.6vw, 78px); }
+  em { color: #ebc9a5; }
+  .action { margin-top: min(7vw, 110px); }
+  p { margin: 0 0 24px; max-width: 39ch; line-height: 1.6; color: #f3ece2; }
+  .btn {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 0 20px;
+    gap: 14px;
+    min-height: 50px;
+    box-shadow: 0 0 0 5px #ffffff12;
+  }
+  .btn:hover { background: #ebc9a5; }
+  @media (max-width: 800px) {
+    .frame { padding: 36px 7vw 24px; }
+    .frame > img { width: 180%; top: 28%; }
+    .copy { grid-template-columns: 1fr; gap: 24px; }
+    .action { margin: 0; }
+    p { font-size: 16px; }
+    h2 { font-size: clamp(34px, 9vw, 54px); }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import { Image } from "astro:assets";
+import hairline from "../assets/clinical/hairline.webp";
+import overhead from "../assets/clinical/overhead.webp";
+import grafts from "../assets/clinical/grafts.webp";
+const { page = false } = Astro.props;
+const Heading = page ? "h1" : "h2";
+const views = [
+  {
+    src: hairline,
+    caption: "Hairline before treatment",
+    alt: "Front view showing thinning at the temples and across the scalp",
+  },
+  {
+    src: overhead,
+    caption: "Graft placement from above",
+    alt: "Overhead view of small graft sites across the scalp",
+  },
+  {
+    src: grafts,
+    caption: "Hairline after graft placement",
+    alt: "Front view of the graft sites along the new hairline",
+  },
+];
+---
+
+<section
+  class="wrap clinical"
+  id="clinical-photos"
+  aria-labelledby="clinical-title"
+>
+  <div class="label">Hair transplantation</div>
+  <Heading id="clinical-title">
+    Before &amp; <em>after graft placement</em>
+  </Heading>
+  <p>
+    These clinical photographs show the hairline before treatment and two views
+    of the grafts after placement. They do not show healed results or final hair
+    growth.
+  </p>
+  <div class="grid md:grid-cols-3 gap-6 py-8">
+    {views.map(({ src, caption, alt }) => (
+      <figure>
+        <Image
+          src={src}
+          alt={alt}
+          width={720}
+          widths={[400, 540, 720, 1080]}
+          sizes="(max-width:767px) calc(100vw - 44px), (min-width:1024px) calc((100vw - 288px) / 3), 30vw"
+          quality={84}
+          loading={page ? "eager" : "lazy"}
+        />
+        <figcaption>{caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+  {!page && (
+    <a class="under" href="/gallery/#compare">
+      Compare the hairlines
+    </a>
+  )}
+</section>
+<style>
+  .clinical {
+    background: var(--ink);
+    color: var(--paper);
+    padding-block: clamp(48px, 5vw, 96px);
+  }
+  .label {
+    color: #dfbc9e;
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(42px, 5.8vw, 95px);
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    font-size: 15px;
+    margin-top: 14px;
+  }
+</style>
